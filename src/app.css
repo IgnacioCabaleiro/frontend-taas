@@ -435,10 +435,7 @@ fieldset.cfg { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; fl
 .kb-hint { margin-left: auto; }
 
 /* Las columnas ocupan todo el alto (como en Jira): se puede soltar en cualquier lugar de la columna, también debajo de la última tarjeta. */
-.kb-cols {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 8px; align-items: stretch;
-  scrollbar-width: thin; scrollbar-color: var(--hairline-strong) transparent;
-}
+.kb-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 8px; align-items: stretch; }
 .kb-col {
   display: flex; flex-direction: column; min-width: 0; min-height: 280px; max-height: calc(100vh - 200px); border-radius: var(--radius-md);
   background: var(--board-col); border: 2px solid transparent;
@@ -454,7 +451,7 @@ fieldset.cfg { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; fl
 .kb-tag + .kb-tag { margin-left: 0; }
 .kb-tag .tx-ic { width: 14px; height: 14px; }
 .kb-tag.ok { color: var(--status-resuelto-dot); }
-.kb-list { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 0 6px 8px; overflow-y: auto; min-height: 56px; scrollbar-width: thin; scrollbar-color: var(--hairline-strong) transparent; }
+.kb-list { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 0 6px 8px; overflow-y: auto; min-height: 56px; }
 .kb-empty { display: grid; place-items: center; min-height: 48px; border-radius: var(--radius-sm); border: 1px dashed var(--hairline-strong); font-size: 12px; color: var(--ink-muted); }
 .kb-older { margin: 0; padding: 0 10px 10px; font-size: 12px; line-height: 17px; color: var(--ink-muted); }
 .kb-older a { font-weight: 600; white-space: nowrap; }

@@ -30,6 +30,8 @@
   --focus: #2563eb;
   --neutral-btn: rgba(9,30,66,0.06);
   --neutral-btn-hover: rgba(9,30,66,0.12);
+  --scroll-thumb: rgba(9,30,66,0.22);
+  --scroll-thumb-hover: rgba(9,30,66,0.42);
   --topbar-bg: #ffffff;
   --topbar-ink: #172b4d;
   --topbar-muted: #44546f;
@@ -107,6 +109,8 @@
   --focus: #85b8ff;
   --neutral-btn: rgba(161,189,217,0.08);
   --neutral-btn-hover: rgba(161,189,217,0.16);
+  --scroll-thumb: rgba(161,189,217,0.24);
+  --scroll-thumb-hover: rgba(161,189,217,0.44);
   --topbar-bg: #1d2125;
   --topbar-ink: #c7d1db;
   --topbar-muted: #9fadbc;

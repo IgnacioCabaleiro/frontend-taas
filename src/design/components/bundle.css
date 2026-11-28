@@ -25,6 +25,19 @@ body {
   font-feature-settings: "cv11" 1;
 }
 button, input, textarea, select { font: inherit; color: inherit; }
+
+/* ---------- Barras de desplazamiento ----------
+   Finas, sin flechas y con la manija redondeada del color de los bordes (más marcada al pasar el mouse); el canal es
+   transparente, así acompañan al fondo en los dos temas. Chrome, Edge y Safari usan ::-webkit-scrollbar; Firefox, las
+   propiedades estándar (solo donde no hay ::-webkit-scrollbar: en Chrome, scrollbar-color pisaría estos estilos). */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { min-height: 32px; border: 2px solid transparent; border-radius: 999px; background: var(--scroll-thumb) padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
+::-webkit-scrollbar-button { display: none; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+}
 h1, h2, h3, h4, p { margin: 0; }
 a { color: var(--brand-ink); text-decoration: none; }
 
