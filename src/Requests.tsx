@@ -1,6 +1,6 @@
 // Solicitudes de servicio: pedidos estándar del catálogo (un alta, un acceso, un equipo), aparte de los incidentes.
 // Mismo ciclo de vida que un incidente, pero sin servicio afectado, prioridad ni problema: el plazo lo fija el catálogo.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { api, type State } from './api'
 import { Dropzone, FileChip, fileProblem } from './Attachments'
 import { TicketBoard, ViewToggle, useView } from './TicketBoard'
@@ -16,6 +16,7 @@ export function Requests(props: {
   error?: string
 }) {
   const { state, run, open, related, setRelated } = props
+  const listRef = useRef<HTMLElement>(null)
   const [view, setView] = useView('solicitudes')
   const { requests, config, users } = state
   const { sla } = config.modules
@@ -264,7 +265,7 @@ export function Requests(props: {
         </section>
       )}
 
-      <section>
+      <section ref={listRef} className="tk-list">
         <div className="tx-section-head">
           <div className="tx-row" style={{ gap: 14 }}>
             <h2 className="tx-h3">{canResolve ? 'Solicitudes' : 'Mis solicitudes'}</h2>
@@ -276,12 +277,14 @@ export function Requests(props: {
           <TicketBoard
             state={state}
             run={run}
+            kind="solicitud"
             tickets={requests}
             open={open}
             error={props.error}
             showClosed={() => {
               setFilter('cerradas')
               setView('lista')
+              requestAnimationFrame(() => listRef.current?.scrollIntoView({ block: 'start' }))
             }}
           />
         ) : lists[filter].length === 0 ? (

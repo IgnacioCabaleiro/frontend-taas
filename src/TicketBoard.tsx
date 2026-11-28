@@ -4,7 +4,7 @@
 import { useState, type DragEvent } from 'react'
 import { api, type Incident, type State } from './api'
 import { ReopenDialog, ResolveDialog } from './IncidentDetail'
-import { A, Ic, Prio, Sla, can, count, initials, isLate, isRequest, userName, type Run } from './ui'
+import { A, Ic, Prio, Sla, can, count, fold, initials, isLate, isRequest, userName, type Run } from './ui'
 
 export type View = 'lista' | 'tablero'
 
@@ -61,6 +61,7 @@ const urgent = (a: Incident, b: Incident) =>
 export function TicketBoard(props: {
   state: State
   run: Run
+  kind: 'incidente' | 'solicitud' // qué muestra: sirve para los textos aunque no haya tickets
   tickets: Incident[]
   open: (id: number) => void
   error?: string
@@ -72,10 +73,25 @@ export function TicketBoard(props: {
   const resolvedState = states[states.length - 1]
   const canMove = can(state, 'resolver')
   const sla = config.modules.sla
-  const req = tickets[0] ? isRequest(tickets[0]) : false
+  const req = props.kind === 'solicitud'
 
   const [q, setQ] = useState('')
-  const [mine, setMine] = useState(false)
+  const mineKey = `board-mine:${state.id}:${state.me}:${props.kind}`
+  const [mine, setMineState] = useState(() => {
+    try {
+      return localStorage.getItem(mineKey) === '1'
+    } catch {
+      return false
+    }
+  })
+  const setMine = (v: boolean) => {
+    setMineState(v)
+    try {
+      localStorage.setItem(mineKey, v ? '1' : '0')
+    } catch {
+      // sin storage: el filtro dura lo que dure la pantalla
+    }
+  }
   const [drag, setDrag] = useState<Incident | null>(null)
   const [over, setOver] = useState('')
   // Movimientos en curso: la tarjeta se ve en su columna nueva mientras se guarda.
@@ -91,11 +107,11 @@ export function TicketBoard(props: {
     return true
   }
 
-  const needle = q.trim().toLowerCase().replace(/^#/, '')
+  const needle = fold(q.trim()).replace(/^#/, '')
   const matching = tickets.filter(
     (i) =>
-      (!mine || i.assigneeId === state.me) &&
-      (!needle || [String(i.id), i.title, i.service, i.requestType, userName(users, i.assigneeId, '')].join(' ').toLowerCase().includes(needle)),
+      (!mine || !canMove || i.assigneeId === state.me) &&
+      (!needle || fold([String(i.id), i.title, i.service, i.requestType, userName(users, i.assigneeId, '')].join(' ')).includes(needle)),
   )
   const cutoff = Date.now() - CLOSED_DAYS * 24 * 60 * 60 * 1000
   const isOld = (i: Incident) => !!i.closedAt && +new Date(i.closedAt) < cutoff
@@ -150,7 +166,7 @@ export function TicketBoard(props: {
               key={c.key}
               role="listitem"
               aria-label={`${c.name}: ${count(cards.length, 'ticket', 'tickets')}`}
-              className={`kb-col k-${kind} ${drag ? (ok ? 'can-drop' : 'no-drop') : ''} ${over === c.key && ok ? 'is-over' : ''}`}
+              className={`kb-col k-${kind} ${drag ? (ok ? 'can-drop' : column(drag) === c.key ? '' : 'no-drop') : ''} ${over === c.key && ok ? 'is-over' : ''}`}
               onDragOver={(e: DragEvent) => {
                 if (!drag || !accepts(drag, c.key)) return
                 e.preventDefault()

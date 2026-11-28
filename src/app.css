@@ -171,33 +171,29 @@ fieldset.cfg { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; fl
 .side-org { display: flex; flex-direction: column; justify-content: center; min-width: 0; max-width: 180px; padding-left: 14px; border-left: 1px solid var(--topbar-line); }
 .side-org .tx-strong { font-size: 13px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .side-org .tx-caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.side-me { display: flex; align-items: center; gap: 10px; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--topbar-line); }
-.side-me-txt { min-width: 0; max-width: 150px; }
-.side-me-txt .tx-strong { font-size: 13px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-me { display: flex; align-items: center; }
+/* La persona se ve como avatar (como en Jira): nombre y rol al pasar el mouse. El texto queda para lectores de pantalla. */
+.side-me-txt { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .tx-side .tx-btn.ghost { color: var(--topbar-muted); }
-@media (max-width: 1560px) {
-  .side-me-txt { display: none; }
-  .side-me { border-right: 0; padding-right: 0; }
-}
 @media (max-width: 1360px) {
   .tx-nav-item .tx-count { display: none; }
 }
-@media (max-width: 1100px) {
+/* Cuando no entran todas las etiquetas: solo íconos, salvo la sección actual (el nombre sigue en el aria-label). */
+@media (max-width: 1240px) {
   .tx-nav-item .lbl { display: none; }
   .tx-nav-item { width: 36px; padding: 0; justify-content: center; }
   .tx-nav-item[aria-current="page"] .lbl { display: inline; }
-  .tx-nav-item[aria-current="page"] { width: auto; padding: 0 12px; }
+  .tx-nav-item[aria-current="page"] { width: auto; padding: 0 10px; }
 }
-@media (max-width: 960px) {
-  .tx-nav-item .lbl { display: inline; }
-  .tx-nav-item { width: auto; padding: 0 12px; }
-  .side-me { border-right: 0; }
-}
+/* Celulares: solo íconos, también la sección actual, que se marca con el color y la línea de abajo. */
 @media (max-width: 640px) {
   .side-org { display: none; }
-  .tx-nav-item .lbl { display: none; }
-  .tx-nav-item { width: 36px; padding: 0; }
+  .tx-nav-item[aria-current="page"] .lbl { display: none; }
+  .tx-nav-item[aria-current="page"] { width: 36px; padding: 0; }
 }
+/* Lo que se trae a la vista con scrollIntoView no queda tapado por la barra fija. */
+.tk-list { scroll-margin-top: 72px; }
+@media (max-width: 960px) { .tk-list { scroll-margin-top: 112px; } }
 /* ---------- Incidentes: etapa ITIL y estado del flujo ----------
    La etapa (Abierto, Resuelto, Cerrado) es un badge redondo con punto; el estado configurable, una etiqueta rectangular.
    Todo sale de los tokens, que ya traen modo claro y oscuro. */
@@ -378,7 +374,19 @@ fieldset.cfg { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; fl
 .heat { display: grid; gap: 3px; align-items: center; font-size: 12px; }
 .heat-day { text-align: center; color: var(--ink-subtle); font-variant-numeric: tabular-nums; }
 .heat-svc { color: var(--ink-muted); font-weight: 500; padding-right: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.heat-cell { height: 26px; border-radius: 5px; display: grid; place-items: center; color: var(--on-brand); font-weight: 600; font-variant-numeric: tabular-nums; }
+.heat-cell { height: 26px; border-radius: var(--radius-sm); display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Escala de cinco azules, cada uno con un color de texto que se lee (contraste de 4.5:1 o más). En oscuro, más intenso es más claro. */
+.heat-cell.h0 { background: var(--surface-sunken); }
+.heat-cell.h1 { background: #e9f2ff; color: #0055cc; }
+.heat-cell.h2 { background: #cce0ff; color: #09326c; }
+.heat-cell.h3 { background: #85b8ff; color: #09326c; }
+.heat-cell.h4 { background: #0c66e4; color: #ffffff; }
+.heat-cell.h5 { background: #0055cc; color: #ffffff; }
+[data-theme="dark"] .heat-cell.h1 { background: #1c2b41; color: #85b8ff; }
+[data-theme="dark"] .heat-cell.h2 { background: #09326c; color: #cce0ff; }
+[data-theme="dark"] .heat-cell.h3 { background: #0055cc; color: #ffffff; }
+[data-theme="dark"] .heat-cell.h4 { background: #0c66e4; color: #ffffff; }
+[data-theme="dark"] .heat-cell.h5 { background: #579dff; color: #1d2125; }
 
 /* ---------- Simulador de SLA ---------- */
 .sim-grid { display: grid; grid-template-columns: max-content repeat(3, minmax(0, 120px)); gap: 8px 12px; align-items: center; }
@@ -426,9 +434,13 @@ fieldset.cfg { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; fl
 .kb-me { width: 26px; height: 26px; font-size: 10px; }
 .kb-hint { margin-left: auto; }
 
-.kb-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+/* Las columnas ocupan todo el alto (como en Jira): se puede soltar en cualquier lugar de la columna, también debajo de la última tarjeta. */
+.kb-cols {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 8px; align-items: stretch;
+  scrollbar-width: thin; scrollbar-color: var(--hairline-strong) transparent;
+}
 .kb-col {
-  display: flex; flex-direction: column; min-width: 0; max-height: calc(100vh - 200px); border-radius: var(--radius-md);
+  display: flex; flex-direction: column; min-width: 0; min-height: 280px; max-height: calc(100vh - 200px); border-radius: var(--radius-md);
   background: var(--board-col); border: 2px solid transparent;
   transition: opacity var(--tx-fast) var(--tx-ease), border-color var(--tx-fast) var(--tx-ease), background-color var(--tx-fast) var(--tx-ease);
 }
@@ -442,7 +454,7 @@ fieldset.cfg { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; fl
 .kb-tag + .kb-tag { margin-left: 0; }
 .kb-tag .tx-ic { width: 14px; height: 14px; }
 .kb-tag.ok { color: var(--status-resuelto-dot); }
-.kb-list { display: flex; flex-direction: column; gap: 6px; padding: 0 6px 8px; overflow-y: auto; min-height: 56px; }
+.kb-list { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 0 6px 8px; overflow-y: auto; min-height: 56px; scrollbar-width: thin; scrollbar-color: var(--hairline-strong) transparent; }
 .kb-empty { display: grid; place-items: center; min-height: 48px; border-radius: var(--radius-sm); border: 1px dashed var(--hairline-strong); font-size: 12px; color: var(--ink-muted); }
 .kb-older { margin: 0; padding: 0 10px 10px; font-size: 12px; line-height: 17px; color: var(--ink-muted); }
 .kb-older a { font-weight: 600; white-space: nowrap; }

@@ -219,6 +219,8 @@ export function ago(s: string) {
   return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`
 }
 
+// Para buscar sin distinguir mayúsculas ni tildes: "impresion" encuentra "Impresión" y "Martin" a "Martín".
+export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 export const count = (k: number, one: string, many = one + 's') => `${k} ${k === 1 ? one : many}`
 
 // Números editables (Configuración y onboarding): el input guarda el texto, para mostrar exactamente lo que se escribe

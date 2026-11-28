@@ -226,7 +226,7 @@ export default function App() {
             ))}
           </nav>
           <div className="tx-side-foot">
-            <div className="side-me">
+            <div className="side-me" title={me ? [me.name, state?.roles.find((r) => r.id === me.roleId)?.name].filter(Boolean).join(' · ') : undefined}>
               <span className="tx-avatar">{me ? initials(me.name) : ''}</span>
               <div className="side-me-txt">
                 <div className="tx-strong">{me?.name}</div>

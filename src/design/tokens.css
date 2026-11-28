@@ -5,6 +5,7 @@
 
 :root,
 [data-theme="light"] {
+  color-scheme: light;
   --bg-base: #f4f5f7;
   --glass-bg: #ffffff;
   --glass-bg-strong: #ffffff;
@@ -81,6 +82,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-base: #1d2125;
   --glass-bg: #22272b;
   --glass-bg-strong: #282e33;
@@ -156,6 +158,7 @@
 /* Sin data-theme explícito, sigue al sistema operativo (la app siempre lo fija; esto cubre el primer cuadro). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
+    color-scheme: dark;
     --bg-base: #1d2125;
     --glass-bg: #22272b;
     --glass-bg-strong: #282e33;

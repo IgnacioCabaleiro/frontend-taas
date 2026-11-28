@@ -220,9 +220,8 @@ export function Dashboard({ state, openProblem }: { state: State; openProblem?: 
                   <span
                     key={d}
                     role="cell"
-                    className="heat-cell"
+                    className={`heat-cell h${n ? Math.min(5, Math.ceil((5 * n) / heatMax)) : 0}`}
                     title={`${r.service} · ${heatCols[d].toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })}: ${count(n, 'incidente')}`}
-                    style={{ opacity: n ? 0.25 + (0.75 * n) / heatMax : 1, background: n ? 'var(--brand)' : 'var(--surface-sunken)' }}
                   >
                     {n || ''}
                   </span>

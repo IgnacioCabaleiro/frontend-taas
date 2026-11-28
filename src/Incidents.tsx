@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { api, type Priority, type State } from './api'
 import { Dropzone, FileChip, fileProblem } from './Attachments'
 import { KnownErrorHints, useMatches } from './Knowledge'
@@ -15,6 +15,7 @@ export function Incidents(props: {
   error?: string
 }) {
   const { state, run, goProblem, open, related, setRelated } = props
+  const listRef = useRef<HTMLElement>(null)
   const [view, setView] = useView('incidentes')
   const { incidents, problems, config, users } = state
   const { sla, problems: withProblems } = config.modules
@@ -423,7 +424,7 @@ export function Incidents(props: {
       </section>
       )}
 
-      <section>
+      <section ref={listRef} className="tk-list">
         <div className="tx-section-head">
           <div className="tx-row" style={{ gap: 14 }}>
             <h2 className="tx-h3">{canResolve ? 'Incidentes' : 'Mis incidentes'}</h2>
@@ -435,12 +436,14 @@ export function Incidents(props: {
           <TicketBoard
             state={state}
             run={run}
+            kind="incidente"
             tickets={incidents}
             open={open}
             error={props.error}
             showClosed={() => {
               setFilter('cerrados')
               setView('lista')
+              requestAnimationFrame(() => listRef.current?.scrollIntoView({ block: 'start' }))
             }}
           />
         ) : (
