@@ -97,18 +97,18 @@ export const priorityFor = (impact: Priority, urgency: Priority): Priority => {
   const s = LEVELS.indexOf(impact) + LEVELS.indexOf(urgency)
   return s <= 1 ? 'alta' : s === 2 ? 'media' : 'baja'
 }
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
-
 // Preguntas en lenguaje llano: quien reporta no tiene que saber qué es "impacto" en ITIL.
 const MATRIX = {
   impact: {
     label: 'Impacto',
     question: '¿A cuántos afecta?',
+    names: { alta: 'Alto', media: 'Medio', baja: 'Bajo' }, // el impacto, en masculino
     help: { alta: 'A mucha gente o a toda un área', media: 'A un grupo o a un equipo', baja: 'A una sola persona' },
   },
   urgency: {
     label: 'Urgencia',
     question: '¿Cuánto puede esperar?',
+    names: { alta: 'Alta', media: 'Media', baja: 'Baja' },
     help: { alta: 'Nada: frena el trabajo', media: 'Unas horas, se puede seguir con algo', baja: 'Puede esperar sin problema' },
   },
 } as const
@@ -123,7 +123,7 @@ export function LevelPicker({ kind, value, onChange }: { kind: keyof typeof MATR
       <div className="tx-seg" role="group" aria-label={`${m.label}: ${m.question}`}>
         {LEVELS.map((p) => (
           <button key={p} type="button" aria-pressed={p === value} onClick={() => onChange(p)}>
-            {cap(p)}
+            {m.names[p]}
           </button>
         ))}
       </div>
@@ -136,7 +136,7 @@ export function LevelPicker({ kind, value, onChange }: { kind: keyof typeof MATR
 export const MatrixCaption = ({ i }: { i: Incident }) =>
   i.impact && i.urgency ? (
     <span className="tx-caption" title="La prioridad sale del impacto y la urgencia">
-      Impacto {i.impact} · urgencia {i.urgency}
+      Impacto {MATRIX.impact.names[i.impact].toLowerCase()} · urgencia {i.urgency}
     </span>
   ) : null
 
@@ -324,7 +324,8 @@ export const isResponseLate = (i: Incident) => !!i.responseDueAt && +new Date(i.
 const slaStyle = (late: boolean) =>
   ({ display: 'inline-flex', gap: 4, alignItems: 'center', whiteSpace: 'nowrap', color: late ? 'var(--danger-fg)' : undefined }) as const
 
-export function Sla({ i }: { i: Incident }) {
+// fem: en el detalle, el texto acompaña a «Resolución» (vencida); en las listas, al SLA o al plazo (vencido).
+export function Sla({ i, fem = false }: { i: Incident; fem?: boolean }) {
   if (!i.dueAt) return <span className="tx-subtle">—</span>
   const late = isLate(i)
   const paused = isPaused(i)
@@ -336,10 +337,10 @@ export function Sla({ i }: { i: Incident }) {
       : 'En SLA'
     : paused
       ? late
-        ? 'Vencido · en pausa'
+        ? `${fem ? 'Vencida' : 'Vencido'} · en pausa`
         : `En pausa · quedan ${dur(left)}`
       : late
-        ? `Vencido hace ${dur(left)}`
+        ? `${fem ? 'Vencida' : 'Vencido'} hace ${dur(left)}`
         : `Vence en ${dur(left)}`
   return (
     <span className="tx-caption" style={slaStyle(late)}>

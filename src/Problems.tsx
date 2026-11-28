@@ -20,7 +20,7 @@ export function Board({ state, run, open }: { state: State; run: Run; open: (id:
   const metrics = [
     { label: 'Problemas activos', dot: 'var(--status-analisis-dot)', val: active.length, foot: active.length ? `${active.map((p) => `P-${p.id}`).join(', ')} en curso` : 'Ninguno en curso' },
     { label: 'Errores conocidos', dot: 'var(--status-conocido-dot)', val: known.length, foot: `${known.filter((p) => p.workaround).length} con workaround publicado` },
-    { label: 'Incidentes sin causa investigada', dot: 'var(--prio-alta-dot)', val: incidents.filter((i) => !i.problemId).length, foot: suggestions[0] ? `${suggestions[0].incidentIds.length} son de ${suggestions[0].service}` : 'Sin recurrencias detectadas' },
+    { label: 'Incidentes sin causa investigada', dot: 'var(--prio-alta-dot)', val: incidents.filter((i) => !i.problemId).length, foot: suggestions[0] ? `Recurrencia: ${count(suggestions[0].incidentIds.length, 'incidente')} de ${suggestions[0].service} ${state.config.recurrenceDays === 1 ? 'en el último día' : `en los últimos ${state.config.recurrenceDays} días`}` : 'Sin recurrencias detectadas' },
     { label: 'Incidentes abiertos', dot: 'var(--ink-subtle)', val: openInc.length, foot: `${openInc.filter((i) => i.priority === 'alta').length} de prioridad alta` },
   ]
 

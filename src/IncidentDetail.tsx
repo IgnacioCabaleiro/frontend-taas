@@ -435,7 +435,7 @@ export function IncidentDetail(props: {
                 )}
                 <dt>{req ? 'Plazo del catálogo' : 'Resolución'}</dt>
                 <dd>
-                  <Sla i={i} />
+                  <Sla i={i} fem={!req} />
                   {paused && <PauseBadge />}
                 </dd>
               </dl>
