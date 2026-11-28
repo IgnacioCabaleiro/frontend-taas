@@ -3,7 +3,7 @@ import { api, type Priority, type State } from './api'
 import { Dropzone, FileChip, fileProblem } from './Attachments'
 import { KnownErrorHints, useMatches } from './Knowledge'
 import { TicketBoard, ViewToggle, useView } from './TicketBoard'
-import { A, FieldError, Filters, Ic, IncStage, IncidentId, LevelPicker, Prio, ProblemId, priorityFor, Sla, StatusBadge, can, count, fields, isLate, userName, usersWith, type Run } from './ui'
+import { A, FieldError, Filters, Ic, IncStage, IncidentId, LevelPicker, Prio, ProblemId, priorityFor, Sla, StatusBadge, can, count, fields, fold, isLate, userName, usersWith, type Run } from './ui'
 
 export function Incidents(props: {
   state: State
@@ -73,10 +73,10 @@ export function Incidents(props: {
 
   const PRIO_RANK = { alta: 0, media: 1, baja: 2 }
   const due = (i: (typeof incidents)[number]) => (i.dueAt ? +new Date(i.dueAt) : Infinity)
-  const needle = q.trim().toLowerCase().replace(/^#/, '')
+  const needle = fold(q.trim()).replace(/^#/, '') // sin distinguir mayúsculas ni tildes
   const rows = lists[filter]
     .filter((i) =>
-      !needle ? true : [String(i.id), i.title, i.service, i.status, userName(users, i.assigneeId, '')].join(' ').toLowerCase().includes(needle),
+      !needle ? true : fold([String(i.id), i.title, i.service, i.status, userName(users, i.assigneeId, '')].join(' ')).includes(needle),
     )
     .sort((a, b) => {
       if (sort === 'recientes') return b.id - a.id

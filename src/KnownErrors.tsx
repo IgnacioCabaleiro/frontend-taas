@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Problem, State } from './api'
 import { WorkaroundStats } from './Knowledge'
-import { A, Filters, Ic, ProblemId, RootCause, Solution, StatusBadge, Workaround, can, count, fmt } from './ui'
+import { A, Filters, Ic, ProblemId, RootCause, Solution, StatusBadge, Workaround, can, count, fmt, fold } from './ui'
 
 const DAY = 864e5
 
@@ -29,8 +29,8 @@ export function KnownErrors({ state, goProblem, goIncidents }: { state: State; g
     revisar: known.filter(needsReview),
     resueltos: known.filter((p) => p.status === 'resuelto'),
   }
-  const query = q.trim().toLowerCase()
-  const shown = lists[filter].filter((p) => [p.title, p.service, p.rootCause, p.workaround, p.solution].join(' ').toLowerCase().includes(query))
+  const query = fold(q.trim()) // sin distinguir mayúsculas ni tildes
+  const shown = lists[filter].filter((p) => fold([p.title, p.service, p.rootCause, p.workaround, p.solution].join(' ')).includes(query))
 
   // Cuánto rinde la base en los últimos 30 días: incidentes resueltos con un workaround y tickets que ni se abrieron.
   const since = Date.now() - 30 * DAY
