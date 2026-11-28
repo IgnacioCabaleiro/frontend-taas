@@ -11,6 +11,7 @@ const midnight = (n: number) => {
   d.setDate(d.getDate() - n)
   return d
 }
+const DAY = 864e5
 const pct = (a: number, b: number) => (b ? Math.round((100 * a) / b) : null)
 const show = (v: number | null, unit = '%') => (v === null ? '—' : `${v}${unit}`)
 // SLA medible: incidentes ya resueltos, más los abiertos que ya vencieron.
@@ -23,14 +24,12 @@ export function Dashboard({ state, openProblem }: { state: State; openProblem?: 
   const { sla, problems: withProblems } = state.config.modules
   const [period, setPeriod] = useState<'7' | '30' | '90'>('30')
   const days = Number(period)
-  // Desde las 00:00 de hace (n - 1) días: el mismo corte para los contadores del filtro y para los indicadores.
-  const start = midnight(days - 1)
-  const inc = state.incidents.filter((i) => new Date(i.createdAt) >= start)
-  const inLast = (n: number) => {
-    if (n === days) return inc.length
-    const from = midnight(n - 1)
-    return state.incidents.filter((i) => new Date(i.createdAt) >= from).length
-  }
+  // Los últimos n días hasta ahora (n × 24 h): el mismo corte que usa el backend en Métricas de SLA, así el Panel, SLA y
+  // Errores conocidos cuentan los mismos incidentes. Vale para los contadores del filtro y para los indicadores; el
+  // gráfico por día y el mapa de calor sí van por días de calendario.
+  const since = (n: number) => Date.now() - n * DAY
+  const inc = state.incidents.filter((i) => +new Date(i.createdAt) >= since(days))
+  const inLast = (n: number) => (n === days ? inc.length : state.incidents.filter((i) => +new Date(i.createdAt) >= since(n)).length)
 
   const resolved = inc.filter((i) => i.resolvedAt)
   const mttr = avgHours(resolved.map((i) => (+new Date(i.resolvedAt!) - +new Date(i.createdAt)) / 36e5))
