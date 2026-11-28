@@ -373,6 +373,7 @@ export function Incidents(props: {
         )}
         <KnownErrorHints
           hits={hits}
+          context={draft}
           team={canResolve}
           linkTo={linkTo}
           onLink={(id) => {

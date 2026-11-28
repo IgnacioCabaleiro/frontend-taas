@@ -3,7 +3,7 @@ import { api, type Problem, type State } from './api'
 import { WorkaroundPanel } from './Knowledge'
 import { ImpactStrip, ReviewPanel, impact } from './Review'
 import { SwarmPanel } from './Swarm'
-import { A, Dialog, FieldError, Filters, Ic, IncStage, IncidentId, Prio, RootCause, STATUS, STEPS, Solution, StatusBadge, Workaround, ago, can, count, fields, fmt, userName, usersWith, type Run } from './ui'
+import { A, Dialog, FieldError, Filters, Ic, IncStage, IncidentId, Prio, RootCause, STATUS, STEPS, Solution, StatusBadge, Workaround, ago, can, count, displayTerms, fields, fmt, userName, usersWith, type Run } from './ui'
 
 export function Board({ state, run, open }: { state: State; run: Run; open: (id: number) => void }) {
   const { incidents, problems, suggestions } = state
@@ -114,7 +114,17 @@ export function Board({ state, run, open }: { state: State; run: Run; open: (id:
             {state.crossSuggestions.map((cs) => (
               <div key={cs.incidentIds.join('-')} className="tx-reco-row">
                 <div>
-                  <div className="svc">«{cs.terms.join(' · ')}»</div>
+                  <div className="svc">
+                    «
+                    {displayTerms(
+                      cs.terms,
+                      cs.incidentIds.flatMap((id) => {
+                        const x = state.incidents.find((i) => i.id === id)
+                        return x ? [x.title, x.description] : []
+                      }),
+                    ).join(' · ')}
+                    »
+                  </div>
                   <div className="tx-caption">{cs.services.join(', ')}</div>
                 </div>
                 <div className="n">{count(cs.incidentIds.length, 'incidente')}</div>

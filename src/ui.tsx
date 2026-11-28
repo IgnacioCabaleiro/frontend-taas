@@ -221,6 +221,18 @@ export function ago(s: string) {
 
 // Para buscar sin distinguir mayúsculas ni tildes: "impresion" encuentra "Impresión" y "Martin" a "Martín".
 export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+// Las palabras en común que manda el backend vienen normalizadas: sin tildes y a veces recortadas ("contrasena",
+// "window"). Para mostrarlas se busca la palabra original en los textos de los tickets ("contraseña", "Windows"):
+// primero una que coincida entera y, si no hay, una que empiece igual (hasta 3 letras más); de esas, la forma más usada.
+export function displayTerms(terms: string[], texts: string[]) {
+  const words = texts.join(' ').split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const pick = (ok: (f: string) => boolean) => {
+    const seen = new Map<string, number>()
+    for (const w of words) if (ok(fold(w))) seen.set(w, (seen.get(w) ?? 0) + 1)
+    return [...seen].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0]?.[0]
+  }
+  return terms.map((t) => pick((f) => f === t) ?? pick((f) => f.startsWith(t) && f.length - t.length <= 3) ?? t)
+}
 export const count = (k: number, one: string, many = one + 's') => `${k} ${k === 1 ? one : many}`
 
 // Números editables (Configuración y onboarding): el input guarda el texto, para mostrar exactamente lo que se escribe
