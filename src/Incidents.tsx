@@ -81,7 +81,10 @@ export function Incidents(props: {
     .sort((a, b) => {
       if (sort === 'recientes') return b.id - a.id
       if (sort === 'antiguos') return a.id - b.id
-      // Urgentes: vencidos primero, después lo que vence antes y, a igual vencimiento, la mayor prioridad.
+      // Urgentes: primero lo abierto (lo vencido arriba, después lo que vence antes y, a igual vencimiento, la mayor
+      // prioridad). Al final lo resuelto y lo cerrado, de la resolución más reciente a la más vieja: ya no apura.
+      if (!!a.resolvedAt !== !!b.resolvedAt) return a.resolvedAt ? 1 : -1
+      if (a.resolvedAt && b.resolvedAt) return +new Date(b.resolvedAt) - +new Date(a.resolvedAt) || b.id - a.id
       return Number(isLate(b)) - Number(isLate(a)) || due(a) - due(b) || PRIO_RANK[a.priority] - PRIO_RANK[b.priority] || b.id - a.id
     })
 
