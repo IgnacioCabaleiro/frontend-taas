@@ -643,7 +643,11 @@ export function ResolveDialog({ i, state, run, error, onClose }: { i: Incident; 
           id="rs-c"
           className="tx-input"
           value={code}
-          onChange={(e) => setCode(e.target.value as ResolutionCode | '')}
+          onChange={(e) => {
+            setCode(e.target.value as ResolutionCode | '')
+            // El error se va apenas se corrige el campo, sin esperar a otro envío.
+            if (e.target.value) setErrs((x) => ({ ...x, code: false }))
+          }}
           aria-invalid={errs.code || undefined}
           aria-describedby={errs.code ? 'rs-c-e' : undefined}
         >
@@ -675,6 +679,7 @@ export function ResolveDialog({ i, state, run, error, onClose }: { i: Incident; 
           name="note"
           className="tx-textarea"
           defaultValue={wa}
+          onChange={(e) => e.target.value.trim() && setErrs((x) => ({ ...x, note: false }))}
           aria-invalid={errs.note || undefined}
           aria-describedby={errs.note ? 'rs-n-e' : 'rs-n-h'}
           placeholder={req ? 'Qué se entregó o habilitó, o por qué no se pudo.' : 'Qué se hizo para restablecer el servicio.'}
@@ -737,6 +742,7 @@ export function ReopenDialog({ i, state, run, error, onClose }: { i: Incident; s
           name="reason"
           className="tx-textarea"
           autoFocus
+          onChange={(e) => e.target.value.trim() && setInvalid(false)}
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? 'ro-r-e' : undefined}
           placeholder="Por qué el servicio no quedó restablecido. Ej.: el solicitante avisó que vuelve a pasar."
