@@ -10,6 +10,12 @@ export function Auth({ onEnter }: { onEnter: () => void }) {
 
   return (
     <div className="tx-canvas auth">
+      <div className="auth-hero">
+        <span className="auth-pill">Gestión de incidentes y problemas · ITIL 4</span>
+        <p className="auth-title">
+          Arreglalo <span className="tx-grad">una vez.</span>
+        </p>
+      </div>
       <form
         className="tx-modal tx-glass-strong"
         onSubmit={async (e) => {
@@ -30,7 +36,6 @@ export function Auth({ onEnter }: { onEnter: () => void }) {
           <div className="tx-brand auth-brand">
             <Logo size={30} />
             <b>TaaS</b>
-            <span>Arreglalo una vez.</span>
           </div>
           <h1 className="tx-h2" style={{ marginTop: 12 }}>
             {mode === 'login' ? 'Ingresá a tu ticketera' : 'Creá la cuenta de tu empresa'}

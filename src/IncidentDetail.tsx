@@ -595,7 +595,7 @@ const DialogError = ({ show, error }: { show: boolean; error?: string }) =>
   ) : null
 
 // Resolver: pasar al último estado del flujo con código y nota de resolución.
-function ResolveDialog({ i, state, run, error, onClose }: { i: Incident; state: State; run: Run; error?: string; onClose: () => void }) {
+export function ResolveDialog({ i, state, run, error, onClose }: { i: Incident; state: State; run: Run; error?: string; onClose: () => void }) {
   const resolvedState = state.config.states[state.config.states.length - 1]
   // Si el problema vinculado tiene workaround, se propone resolver con él.
   const wa = state.problems.find((x) => x.id === i.problemId)?.workaround ?? ''
@@ -697,7 +697,7 @@ function ResolveDialog({ i, state, run, error, onClose }: { i: Incident; state: 
 }
 
 // Reabrir: el servicio no quedó restablecido. Vuelve al estado inicial y el vencimiento del SLA no cambia.
-function ReopenDialog({ i, state, run, error, onClose }: { i: Incident; state: State; run: Run; error?: string; onClose: () => void }) {
+export function ReopenDialog({ i, state, run, error, onClose }: { i: Incident; state: State; run: Run; error?: string; onClose: () => void }) {
   const [invalid, setInvalid] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)

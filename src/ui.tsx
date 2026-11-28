@@ -47,6 +47,9 @@ const ICONS = {
   clip: '<path d="m20 11.5-8.2 8.2a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
   download: '<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>',
   inbox: '<path d="M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/><path d="M6.5 5h11L20 13.5V19H4v-5.5z"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  board: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10.5" y="4" width="5" height="11" rx="1.5"/><rect x="17.5" y="4" width="3" height="7" rx="1.5"/>',
+  user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
 } as const
 
 export const Ic = ({ n, size = '' }: { n: keyof typeof ICONS; size?: '' | 'lg' | 'xl' }) => (
@@ -74,7 +77,18 @@ export const STATUS: Record<Status, { label: string; cls: string }> = {
 }
 
 export const StatusBadge = ({ s }: { s: Status }) => <span className={`tx-badge ${STATUS[s].cls}`}>{STATUS[s].label}</span>
-export const Prio = ({ p }: { p: Priority }) => <span className={`tx-prio ${p}`}>{p[0].toUpperCase() + p.slice(1)}</span>
+// Prioridad: ícono de color (flecha arriba, igual, flecha abajo) y el nombre. En compacto, solo el ícono.
+const PRIO_IC: Record<Priority, string> = {
+  alta: '<path d="m6 14.5 6-6 6 6"/>',
+  media: '<path d="M5.5 9.5h13M5.5 14.5h13"/>',
+  baja: '<path d="m6 9.5 6 6 6-6"/>',
+}
+export const Prio = ({ p, compact = false }: { p: Priority; compact?: boolean }) => (
+  <span className={`tx-prio ${p}`} title={compact ? `Prioridad ${p}` : undefined}>
+    <svg className="tx-prio-ic" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PRIO_IC[p] }} />
+    {compact ? <span className="sr-only">{`Prioridad ${p}`}</span> : p[0].toUpperCase() + p.slice(1)}
+  </span>
+)
 
 // Matriz de prioridad (ITIL 4), la misma que PriorityFor en el backend: la prioridad sale del impacto y la urgencia.
 // Sumando los niveles (alta = 0, media = 1, baja = 2): 0 o 1 es alta, 2 es media, 3 o 4 es baja.

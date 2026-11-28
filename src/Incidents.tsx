@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api, type Priority, type State } from './api'
 import { Dropzone, FileChip, fileProblem } from './Attachments'
 import { KnownErrorHints, useMatches } from './Knowledge'
+import { TicketBoard, ViewToggle, useView } from './TicketBoard'
 import { A, FieldError, Filters, Ic, IncStage, IncidentId, LevelPicker, Prio, ProblemId, priorityFor, Sla, StatusBadge, can, count, fields, isLate, userName, usersWith, type Run } from './ui'
 
 export function Incidents(props: {
@@ -11,8 +12,10 @@ export function Incidents(props: {
   open: (id: number) => void
   related: number // incidente cerrado que continúa el que se va a registrar (0 = ninguno)
   setRelated: (id: number) => void
+  error?: string
 }) {
   const { state, run, goProblem, open, related, setRelated } = props
+  const [view, setView] = useView('incidentes')
   const { incidents, problems, config, users } = state
   const { sla, problems: withProblems } = config.modules
   const canCreate = can(state, 'crear')
@@ -422,9 +425,26 @@ export function Incidents(props: {
 
       <section>
         <div className="tx-section-head">
-          <h2 className="tx-h3">{canResolve ? 'Incidentes' : 'Mis incidentes'}</h2>
-          <Filters value={filter} onChange={setFilter} options={options} />
+          <div className="tx-row" style={{ gap: 14 }}>
+            <h2 className="tx-h3">{canResolve ? 'Incidentes' : 'Mis incidentes'}</h2>
+            <ViewToggle value={view} onChange={setView} />
+          </div>
+          {view === 'lista' && <Filters value={filter} onChange={setFilter} options={options} />}
         </div>
+        {view === 'tablero' ? (
+          <TicketBoard
+            state={state}
+            run={run}
+            tickets={incidents}
+            open={open}
+            error={props.error}
+            showClosed={() => {
+              setFilter('cerrados')
+              setView('lista')
+            }}
+          />
+        ) : (
+        <>
         <div className="inc-tools">
           <label className="inc-search">
             <Ic n="search" />
@@ -501,6 +521,8 @@ export function Incidents(props: {
               </tbody>
             </table>
           </div>
+        )}
+        </>
         )}
       </section>
     </>
