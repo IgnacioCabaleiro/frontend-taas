@@ -2,7 +2,7 @@
 // incidentes parecidos, aplicar un workaround y medir si funciona.
 import { useEffect, useState } from 'react'
 import { api, type IncidentHit, type Problem, type ProblemHit, type State } from './api'
-import { FieldError, Ic, IncidentId, ProblemId, StatusBadge, Workaround, ago, can, count, type Run } from './ui'
+import { FieldError, Ic, IncidentId, ProblemId, StatusBadge, Workaround, ago, can, count, displayTerms, type Run } from './ui'
 
 // useMatches busca errores conocidos parecidos a un texto, esperando a que se deje de escribir.
 export function useMatches(text: string, service: string, enabled: boolean) {
@@ -24,8 +24,9 @@ export function useMatches(text: string, service: string, enabled: boolean) {
   return hits
 }
 
-const Match = ({ score, shared }: { score: number; shared: string[] }) => (
-  <span className="kn-match" title={`Coincide en: ${shared.join(', ')}`}>
+// texts: de dónde sacar la forma original de las palabras en común (ver displayTerms).
+const Match = ({ score, shared, texts }: { score: number; shared: string[]; texts: string[] }) => (
+  <span className="kn-match" title={`Coincide en: ${displayTerms(shared, texts).join(', ')}`}>
     <span className="kn-bar" aria-hidden="true">
       <i style={{ width: `${Math.round(score * 100)}%` }} />
     </span>
@@ -37,6 +38,7 @@ const Match = ({ score, shared }: { score: number; shared: string[] }) => (
 // quien reporta ve el workaround compartido y, si le alcanza, no abre el ticket.
 export function KnownErrorHints(props: {
   hits: ProblemHit[]
+  context?: string // lo que se está escribiendo: las palabras en común se muestran como las escribió la persona
   team: boolean
   linkTo: number
   onLink: (problemId: number) => void
@@ -63,7 +65,7 @@ export function KnownErrorHints(props: {
               {team && <ProblemId id={h.problemId} go={props.goProblem} />}
               <span className="tx-strong">{h.title}</span>
               {team && <StatusBadge s={h.status} />}
-              <Match score={h.score} shared={h.shared} />
+              <Match score={h.score} shared={h.shared} texts={[props.context ?? '', h.title]} />
             </div>
             {h.workaround && <Workaround text={h.workaround} />}
             {team ? (
@@ -113,6 +115,12 @@ export function RelatedPanel(props: { incidentId: number; refresh: string; open:
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(0)
   const canResolve = can(state, 'resolver')
+  // Texto de un ticket, para mostrar las palabras en común con su forma original (con tildes y completas).
+  const textOf = (id: number) => {
+    const x = [...state.incidents, ...state.requests].find((t) => t.id === id)
+    return x ? `${x.title} ${x.description}` : ''
+  }
+  const self = textOf(incidentId)
 
   useEffect(() => {
     let stale = false
@@ -139,7 +147,7 @@ export function RelatedPanel(props: { incidentId: number; refresh: string; open:
           </div>
           <div className="tx-row" style={{ gap: 8 }}>
             <StatusBadge s={h.status} />
-            <Match score={h.score} shared={h.shared} />
+            <Match score={h.score} shared={h.shared} texts={[self, h.title]} />
           </div>
           {h.workaround && props.open && canResolve && (
             <button
@@ -169,7 +177,7 @@ export function RelatedPanel(props: { incidentId: number; refresh: string; open:
             <div key={h.incidentId} className="kn-inc">
               <IncidentId id={h.incidentId} go={props.goIncident} />
               <span className="t">{h.title}</span>
-              <Match score={h.score} shared={h.shared} />
+              <Match score={h.score} shared={h.shared} texts={[self, h.title, textOf(h.incidentId)]} />
             </div>
           ))}
         </>

@@ -3,7 +3,7 @@ import { api, type Problem, type State } from './api'
 import { WorkaroundPanel } from './Knowledge'
 import { ImpactStrip, ReviewPanel, impact } from './Review'
 import { SwarmPanel } from './Swarm'
-import { A, Dialog, FieldError, Filters, Ic, IncStage, IncidentId, Prio, RootCause, STATUS, STEPS, Solution, StatusBadge, Workaround, ago, can, count, fields, fmt, userName, usersWith, type Run } from './ui'
+import { A, Dialog, FieldError, Filters, Ic, IncStage, IncidentId, Prio, RootCause, STATUS, STEPS, Solution, StatusBadge, Workaround, ago, can, count, displayTerms, fields, fmt, userName, usersWith, type Run } from './ui'
 
 export function Board({ state, run, open }: { state: State; run: Run; open: (id: number) => void }) {
   const { incidents, problems, suggestions } = state
@@ -20,7 +20,7 @@ export function Board({ state, run, open }: { state: State; run: Run; open: (id:
   const metrics = [
     { label: 'Problemas activos', dot: 'var(--status-analisis-dot)', val: active.length, foot: active.length ? `${active.map((p) => `P-${p.id}`).join(', ')} en curso` : 'Ninguno en curso' },
     { label: 'Errores conocidos', dot: 'var(--status-conocido-dot)', val: known.length, foot: `${known.filter((p) => p.workaround).length} con workaround publicado` },
-    { label: 'Incidentes sin causa investigada', dot: 'var(--prio-alta-dot)', val: incidents.filter((i) => !i.problemId).length, foot: suggestions[0] ? `${suggestions[0].incidentIds.length} son de ${suggestions[0].service}` : 'Sin recurrencias detectadas' },
+    { label: 'Incidentes sin causa investigada', dot: 'var(--prio-alta-dot)', val: incidents.filter((i) => !i.problemId).length, foot: suggestions[0] ? `Recurrencia: ${count(suggestions[0].incidentIds.length, 'incidente')} de ${suggestions[0].service} ${state.config.recurrenceDays === 1 ? 'en el último día' : `en los últimos ${state.config.recurrenceDays} días`}` : 'Sin recurrencias detectadas' },
     { label: 'Incidentes abiertos', dot: 'var(--ink-subtle)', val: openInc.length, foot: `${openInc.filter((i) => i.priority === 'alta').length} de prioridad alta` },
   ]
 
@@ -114,7 +114,17 @@ export function Board({ state, run, open }: { state: State; run: Run; open: (id:
             {state.crossSuggestions.map((cs) => (
               <div key={cs.incidentIds.join('-')} className="tx-reco-row">
                 <div>
-                  <div className="svc">«{cs.terms.join(' · ')}»</div>
+                  <div className="svc">
+                    «
+                    {displayTerms(
+                      cs.terms,
+                      cs.incidentIds.flatMap((id) => {
+                        const x = state.incidents.find((i) => i.id === id)
+                        return x ? [x.title, x.description] : []
+                      }),
+                    ).join(' · ')}
+                    »
+                  </div>
                   <div className="tx-caption">{cs.services.join(', ')}</div>
                 </div>
                 <div className="n">{count(cs.incidentIds.length, 'incidente')}</div>

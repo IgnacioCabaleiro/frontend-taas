@@ -103,6 +103,10 @@ export default function App() {
     return () => removeEventListener('hashchange', sync)
   }, [])
   const { tab, id: openId } = route // problema o incidente abierto en su sección (0 = la lista)
+  // Cada sección (y cada detalle) se abre desde arriba, como una página nueva: no hereda el scroll de la anterior.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [tab, openId])
   const setTab = (t: Tab) => navigate(t)
   // Abre o cierra el detalle en la sección que se está mostrando (puede no ser la del link, si el rol no la ve).
   const setOpenId = (id: number) => {
@@ -207,12 +211,12 @@ export default function App() {
   return (
     <div className="tx-canvas">
       <div className="tx-app">
-        <aside className="tx-side tx-glass" aria-label="Navegación principal">
+        <header className="tx-side" aria-label="Navegación principal">
           <div className="tx-brand side-brand">
             <Logo size={26} />
             <b>TaaS</b>
           </div>
-          <div className="side-org" style={{ padding: '0 10px 16px' }}>
+          <div className="side-org">
             <div className="tx-strong">{state?.name ?? ' '}</div>
             <div className="tx-caption">{state?.industry || ' '}</div>
           </div>
@@ -226,12 +230,12 @@ export default function App() {
             ))}
           </nav>
           <div className="tx-side-foot">
-            <span className="tx-avatar">{me ? initials(me.name) : ''}</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="tx-strong" style={{ fontSize: 13, lineHeight: '18px' }}>
-                {me?.name}
+            <div className="side-me" title={me ? [me.name, state?.roles.find((r) => r.id === me.roleId)?.name].filter(Boolean).join(' · ') : undefined}>
+              <span className="tx-avatar">{me ? initials(me.name) : ''}</span>
+              <div className="side-me-txt">
+                <div className="tx-strong">{me?.name}</div>
+                <div className="tx-caption">{state?.roles.find((r) => r.id === me?.roleId)?.name}</div>
               </div>
-              <div className="tx-caption">{state?.roles.find((r) => r.id === me?.roleId)?.name}</div>
             </div>
             <button
               className="tx-btn ghost icon sm"
@@ -244,7 +248,7 @@ export default function App() {
               <Ic n="logout" />
             </button>
           </div>
-        </aside>
+        </header>
 
         <main className="tx-main" aria-busy={!state && !error}>
           {!open && !openInc && (
@@ -338,10 +342,10 @@ export default function App() {
                 />
               )}
               {current === 'incidentes' && !openInc && (
-                <Incidents state={state} run={run} goProblem={goProblem} open={(id) => go('incidentes', id)} related={related} setRelated={setRelated} />
+                <Incidents state={state} run={run} goProblem={goProblem} open={(id) => go('incidentes', id)} related={related} setRelated={setRelated} error={error?.message} />
               )}
               {current === 'solicitudes' && !openInc && (
-                <Requests state={state} run={run} open={(id) => go('solicitudes', id)} related={related} setRelated={setRelated} goConfig={goConfig} />
+                <Requests state={state} run={run} open={(id) => go('solicitudes', id)} related={related} setRelated={setRelated} goConfig={goConfig} error={error?.message} />
               )}
               {current === 'kedb' && <KnownErrors state={state} goProblem={goProblem} goIncidents={() => go('incidentes')} />}
               {current === 'config' && <Settings key={state.id} state={state} run={run} />}

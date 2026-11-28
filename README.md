@@ -29,8 +29,10 @@ docker run -p 5173:80 taas-frontend
 | `Onboarding.tsx` · `OnboardingPreview.tsx` | asistente del titular: rubro, servicios, cómo trabaja (con errores conocidos precargados del rubro), equipo y primer ticket · la vista previa que se arma al costado |
 | `Invitation.tsx` | aceptar una invitación (`#/invitacion/<token>`) y elegir la contraseña |
 | `Dashboard.tsx` | panel de visualización |
-| `Incidents.tsx` | alta y lista de incidentes, con filtros por etapa |
-| `IncidentDetail.tsx` | detalle de un incidente: ciclo de vida ITIL, actividad, SLA, resolución, reapertura y cierre |
+| `Incidents.tsx` | alta de incidentes y su vista de lista (con filtros por etapa) o de tablero |
+| `Requests.tsx` | alta de solicitudes de servicio del catálogo y su vista de lista o de tablero |
+| `TicketBoard.tsx` | tablero tipo Jira de incidentes y solicitudes: una columna por estado y los cerrados de los últimos 14 días; arrastrar cambia el estado |
+| `IncidentDetail.tsx` | detalle de un incidente o una solicitud: ciclo de vida ITIL, actividad, SLA, resolución, reapertura y cierre |
 | `Problems.tsx` | tablero y detalle de problemas, con recurrencias por servicio y el mismo síntoma en servicios distintos |
 | `Swarm.tsx` | swarming: el equipo investiga un problema a la vez (pistas, descartes y hallazgos) |
 | `SlaMetrics.tsx` · `Simulator.tsx` | métricas de SLA · simulador de plazos sobre los incidentes reales |

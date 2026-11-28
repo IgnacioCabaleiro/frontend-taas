@@ -47,6 +47,9 @@ const ICONS = {
   clip: '<path d="m20 11.5-8.2 8.2a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
   download: '<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>',
   inbox: '<path d="M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/><path d="M6.5 5h11L20 13.5V19H4v-5.5z"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  board: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10.5" y="4" width="5" height="11" rx="1.5"/><rect x="17.5" y="4" width="3" height="7" rx="1.5"/>',
+  user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
 } as const
 
 export const Ic = ({ n, size = '' }: { n: keyof typeof ICONS; size?: '' | 'lg' | 'xl' }) => (
@@ -74,7 +77,18 @@ export const STATUS: Record<Status, { label: string; cls: string }> = {
 }
 
 export const StatusBadge = ({ s }: { s: Status }) => <span className={`tx-badge ${STATUS[s].cls}`}>{STATUS[s].label}</span>
-export const Prio = ({ p }: { p: Priority }) => <span className={`tx-prio ${p}`}>{p[0].toUpperCase() + p.slice(1)}</span>
+// Prioridad: ícono de color (flecha arriba, igual, flecha abajo) y el nombre. En compacto, solo el ícono.
+const PRIO_IC: Record<Priority, string> = {
+  alta: '<path d="m6 14.5 6-6 6 6"/>',
+  media: '<path d="M5.5 9.5h13M5.5 14.5h13"/>',
+  baja: '<path d="m6 9.5 6 6 6-6"/>',
+}
+export const Prio = ({ p, compact = false }: { p: Priority; compact?: boolean }) => (
+  <span className={`tx-prio ${p}`} title={compact ? `Prioridad ${p}` : undefined}>
+    <svg className="tx-prio-ic" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PRIO_IC[p] }} />
+    {compact ? <span className="sr-only">{`Prioridad ${p}`}</span> : p[0].toUpperCase() + p.slice(1)}
+  </span>
+)
 
 // Matriz de prioridad (ITIL 4), la misma que PriorityFor en el backend: la prioridad sale del impacto y la urgencia.
 // Sumando los niveles (alta = 0, media = 1, baja = 2): 0 o 1 es alta, 2 es media, 3 o 4 es baja.
@@ -83,18 +97,18 @@ export const priorityFor = (impact: Priority, urgency: Priority): Priority => {
   const s = LEVELS.indexOf(impact) + LEVELS.indexOf(urgency)
   return s <= 1 ? 'alta' : s === 2 ? 'media' : 'baja'
 }
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
-
 // Preguntas en lenguaje llano: quien reporta no tiene que saber qué es "impacto" en ITIL.
 const MATRIX = {
   impact: {
     label: 'Impacto',
     question: '¿A cuántos afecta?',
+    names: { alta: 'Alto', media: 'Medio', baja: 'Bajo' }, // el impacto, en masculino
     help: { alta: 'A mucha gente o a toda un área', media: 'A un grupo o a un equipo', baja: 'A una sola persona' },
   },
   urgency: {
     label: 'Urgencia',
     question: '¿Cuánto puede esperar?',
+    names: { alta: 'Alta', media: 'Media', baja: 'Baja' },
     help: { alta: 'Nada: frena el trabajo', media: 'Unas horas, se puede seguir con algo', baja: 'Puede esperar sin problema' },
   },
 } as const
@@ -109,7 +123,7 @@ export function LevelPicker({ kind, value, onChange }: { kind: keyof typeof MATR
       <div className="tx-seg" role="group" aria-label={`${m.label}: ${m.question}`}>
         {LEVELS.map((p) => (
           <button key={p} type="button" aria-pressed={p === value} onClick={() => onChange(p)}>
-            {cap(p)}
+            {m.names[p]}
           </button>
         ))}
       </div>
@@ -122,7 +136,7 @@ export function LevelPicker({ kind, value, onChange }: { kind: keyof typeof MATR
 export const MatrixCaption = ({ i }: { i: Incident }) =>
   i.impact && i.urgency ? (
     <span className="tx-caption" title="La prioridad sale del impacto y la urgencia">
-      Impacto {i.impact} · urgencia {i.urgency}
+      Impacto {MATRIX.impact.names[i.impact].toLowerCase()} · urgencia {i.urgency}
     </span>
   ) : null
 
@@ -205,6 +219,36 @@ export function ago(s: string) {
   return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`
 }
 
+// Para buscar sin distinguir mayúsculas ni tildes: "impresion" encuentra "Impresión" y "Martin" a "Martín".
+export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+// Las palabras en común que manda el backend vienen normalizadas: sin tildes y a veces recortadas ("contrasena",
+// "window"). Para mostrarlas se busca la palabra original en los textos de los tickets ("contraseña", "Windows"):
+// primero una que coincida entera y, si no hay, una que empiece igual (hasta 3 letras más); de esas, la más usada.
+// Va en minúscula, salvo que en medio de una oración aparezca siempre con mayúscula (un nombre propio: Windows):
+// al principio de un título o de una oración la mayúscula no dice nada ("Tras la actualización…").
+export function displayTerms(terms: string[], texts: string[]) {
+  const words: { w: string; start: boolean }[] = []
+  for (const text of texts)
+    for (const m of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+      const before = text.slice(0, m.index ?? 0).trimEnd()
+      words.push({ w: m[0], start: !before || /[.!?¿¡:]$/.test(before) })
+    }
+  const pick = (ok: (f: string) => boolean) => {
+    const seen = new Map<string, { n: number; mid: string[] }>()
+    for (const { w, start } of words) {
+      if (!ok(fold(w))) continue
+      const e = seen.get(w.toLowerCase()) ?? { n: 0, mid: [] }
+      e.n++
+      if (!start) e.mid.push(w)
+      seen.set(w.toLowerCase(), e)
+    }
+    const best = [...seen].sort((a, b) => b[1].n - a[1].n || a[0].length - b[0].length)[0]
+    if (!best) return undefined
+    const [lower, { mid }] = best
+    return mid.length && mid.every((w) => w !== lower) ? mid[0] : lower
+  }
+  return terms.map((t) => pick((f) => f === t) ?? pick((f) => f.startsWith(t) && f.length - t.length <= 3) ?? t)
+}
 export const count = (k: number, one: string, many = one + 's') => `${k} ${k === 1 ? one : many}`
 
 // Números editables (Configuración y onboarding): el input guarda el texto, para mostrar exactamente lo que se escribe
@@ -308,7 +352,8 @@ export const isResponseLate = (i: Incident) => !!i.responseDueAt && +new Date(i.
 const slaStyle = (late: boolean) =>
   ({ display: 'inline-flex', gap: 4, alignItems: 'center', whiteSpace: 'nowrap', color: late ? 'var(--danger-fg)' : undefined }) as const
 
-export function Sla({ i }: { i: Incident }) {
+// fem: en el detalle, el texto acompaña a «Resolución» (vencida); en las listas, al SLA o al plazo (vencido).
+export function Sla({ i, fem = false }: { i: Incident; fem?: boolean }) {
   if (!i.dueAt) return <span className="tx-subtle">—</span>
   const late = isLate(i)
   const paused = isPaused(i)
@@ -320,10 +365,10 @@ export function Sla({ i }: { i: Incident }) {
       : 'En SLA'
     : paused
       ? late
-        ? 'Vencido · en pausa'
+        ? `${fem ? 'Vencida' : 'Vencido'} · en pausa`
         : `En pausa · quedan ${dur(left)}`
       : late
-        ? `Vencido hace ${dur(left)}`
+        ? `${fem ? 'Vencida' : 'Vencido'} hace ${dur(left)}`
         : `Vence en ${dur(left)}`
   return (
     <span className="tx-caption" style={slaStyle(late)}>

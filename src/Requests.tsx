@@ -1,8 +1,9 @@
 // Solicitudes de servicio: pedidos estándar del catálogo (un alta, un acceso, un equipo), aparte de los incidentes.
 // Mismo ciclo de vida que un incidente, pero sin servicio afectado, prioridad ni problema: el plazo lo fija el catálogo.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { api, type State } from './api'
 import { Dropzone, FileChip, fileProblem } from './Attachments'
+import { TicketBoard, ViewToggle, useView } from './TicketBoard'
 import { A, FieldError, Filters, Ic, IncStage, IncidentId, Sla, can, fields, isLate, userName, usersWith, type Run } from './ui'
 
 export function Requests(props: {
@@ -12,8 +13,11 @@ export function Requests(props: {
   related: number // solicitud cerrada que continúa la que se va a registrar (0 = ninguna)
   setRelated: (id: number) => void
   goConfig?: () => void
+  error?: string
 }) {
   const { state, run, open, related, setRelated } = props
+  const listRef = useRef<HTMLElement>(null)
+  const [view, setView] = useView('solicitudes')
   const { requests, config, users } = state
   const { sla } = config.modules
   const catalog = config.requestTypes
@@ -261,12 +265,29 @@ export function Requests(props: {
         </section>
       )}
 
-      <section>
+      <section ref={listRef} className="tk-list">
         <div className="tx-section-head">
-          <h2 className="tx-h3">{canResolve ? 'Solicitudes' : 'Mis solicitudes'}</h2>
-          <Filters value={filter} onChange={setFilter} options={options} />
+          <div className="tx-row" style={{ gap: 14 }}>
+            <h2 className="tx-h3">{canResolve ? 'Solicitudes' : 'Mis solicitudes'}</h2>
+            <ViewToggle value={view} onChange={setView} />
+          </div>
+          {view === 'lista' && <Filters value={filter} onChange={setFilter} options={options} />}
         </div>
-        {lists[filter].length === 0 ? (
+        {view === 'tablero' ? (
+          <TicketBoard
+            state={state}
+            run={run}
+            kind="solicitud"
+            tickets={requests}
+            open={open}
+            error={props.error}
+            showClosed={() => {
+              setFilter('cerradas')
+              setView('lista')
+              requestAnimationFrame(() => listRef.current?.scrollIntoView({ block: 'start' }))
+            }}
+          />
+        ) : lists[filter].length === 0 ? (
           <div className="tx-inline-empty">No hay solicitudes en este filtro.</div>
         ) : (
           <div className="tx-table-wrap tx-solid">

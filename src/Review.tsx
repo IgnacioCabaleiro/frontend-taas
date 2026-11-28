@@ -29,7 +29,7 @@ export function ImpactStrip({ p, state }: { p: Problem; state: State }) {
     <div className="pb-impact" aria-label="Impacto acumulado">
       <span>
         <b>{m.incidents}</b> {m.incidents === 1 ? 'incidente' : 'incidentes'}
-        {m.open > 0 && <em> · {m.open} abiertos</em>}
+        {m.open > 0 && <em> · {count(m.open, 'abierto')}</em>}
       </span>
       <span>
         <b>{m.hours} h</b> de servicio afectado
