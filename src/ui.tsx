@@ -223,13 +223,29 @@ export function ago(s: string) {
 export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 // Las palabras en común que manda el backend vienen normalizadas: sin tildes y a veces recortadas ("contrasena",
 // "window"). Para mostrarlas se busca la palabra original en los textos de los tickets ("contraseña", "Windows"):
-// primero una que coincida entera y, si no hay, una que empiece igual (hasta 3 letras más); de esas, la forma más usada.
+// primero una que coincida entera y, si no hay, una que empiece igual (hasta 3 letras más); de esas, la más usada.
+// Va en minúscula, salvo que en medio de una oración aparezca siempre con mayúscula (un nombre propio: Windows):
+// al principio de un título o de una oración la mayúscula no dice nada ("Tras la actualización…").
 export function displayTerms(terms: string[], texts: string[]) {
-  const words = texts.join(' ').split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const words: { w: string; start: boolean }[] = []
+  for (const text of texts)
+    for (const m of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+      const before = text.slice(0, m.index ?? 0).trimEnd()
+      words.push({ w: m[0], start: !before || /[.!?¿¡:]$/.test(before) })
+    }
   const pick = (ok: (f: string) => boolean) => {
-    const seen = new Map<string, number>()
-    for (const w of words) if (ok(fold(w))) seen.set(w, (seen.get(w) ?? 0) + 1)
-    return [...seen].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0]?.[0]
+    const seen = new Map<string, { n: number; mid: string[] }>()
+    for (const { w, start } of words) {
+      if (!ok(fold(w))) continue
+      const e = seen.get(w.toLowerCase()) ?? { n: 0, mid: [] }
+      e.n++
+      if (!start) e.mid.push(w)
+      seen.set(w.toLowerCase(), e)
+    }
+    const best = [...seen].sort((a, b) => b[1].n - a[1].n || a[0].length - b[0].length)[0]
+    if (!best) return undefined
+    const [lower, { mid }] = best
+    return mid.length && mid.every((w) => w !== lower) ? mid[0] : lower
   }
   return terms.map((t) => pick((f) => f === t) ?? pick((f) => f.startsWith(t) && f.length - t.length <= 3) ?? t)
 }
