@@ -103,6 +103,10 @@ export default function App() {
     return () => removeEventListener('hashchange', sync)
   }, [])
   const { tab, id: openId } = route // problema o incidente abierto en su sección (0 = la lista)
+  // Cada sección (y cada detalle) se abre desde arriba, como una página nueva: no hereda el scroll de la anterior.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [tab, openId])
   const setTab = (t: Tab) => navigate(t)
   // Abre o cierra el detalle en la sección que se está mostrando (puede no ser la del link, si el rol no la ve).
   const setOpenId = (id: number) => {
