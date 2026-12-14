@@ -3,7 +3,7 @@ import { api, type Priority, type State } from './api'
 import { Dropzone, FileChip, fileProblem } from './Attachments'
 import { KnownErrorHints, useMatches } from './Knowledge'
 import { TicketBoard, ViewToggle, useView } from './TicketBoard'
-import { A, FieldError, Filters, Ic, IncStage, IncidentId, LevelPicker, Prio, ProblemId, priorityFor, Sla, StatusBadge, can, count, fields, fold, isLate, userName, usersWith, type Run } from './ui'
+import { A, FieldError, Filters, Ic, IncStage, IncidentId, LevelPicker, Prio, ProblemId, priorityFor, Sla, StatusBadge, can, count, fields, fold, isLate, userName, AssigneeOptions, type Run } from './ui'
 
 export function Incidents(props: {
   state: State
@@ -296,12 +296,7 @@ export function Incidents(props: {
                   Asignar a
                 </label>
                 <select id="as" name="assigneeId" className="tx-input" defaultValue="0">
-                  <option value="0">Mesa de ayuda</option>
-                  {usersWith(state, 'resolver').map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name}
-                    </option>
-                  ))}
+                  <AssigneeOptions state={state} />
                 </select>
               </div>
             )}

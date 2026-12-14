@@ -333,6 +333,35 @@ export const can = (s: State, perm: Perm) => userCan(s, s.me, perm)
 // incidente). El valor actual sigue en la lista aunque no lo tenga, para que el select lo muestre.
 export const usersWith = (s: State, perm: Perm, current = 0) => s.users.filter((u) => u.id === current || userCan(s, u.id, perm))
 
+// Mesa de ayuda: quienes atienden la cola de tickets sin asignar (se configura en Configuración › Personas).
+export const inServiceDesk = (s: State, u: User) => !!u.serviceDesk && userCan(s, u.id, 'resolver')
+
+// Opciones de "Asignar a": la mesa de ayuda (la cola, assigneeId 0) y después las personas, primero las de la mesa.
+export function AssigneeOptions({ state, current = 0 }: { state: State; current?: number }) {
+  const people = usersWith(state, 'resolver', current)
+  const desk = people.filter((u) => inServiceDesk(state, u))
+  const others = people.filter((u) => !inServiceDesk(state, u))
+  const first = (n: string) => n.split(' ')[0]
+  const opt = (u: User) => (
+    <option key={u.id} value={u.id}>
+      {u.name}
+    </option>
+  )
+  return (
+    <>
+      <option value={0}>{desk.length ? `Mesa de ayuda (${desk.map((u) => first(u.name)).join(', ')})` : 'Mesa de ayuda'}</option>
+      {desk.length > 0 ? (
+        <>
+          <optgroup label="En la mesa de ayuda">{desk.map(opt)}</optgroup>
+          {others.length > 0 && <optgroup label="Otras personas">{others.map(opt)}</optgroup>}
+        </>
+      ) : (
+        others.map(opt)
+      )}
+    </>
+  )
+}
+
 export const initials = (name: string) =>
   name
     .split(' ')

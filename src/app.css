@@ -529,3 +529,5 @@ fieldset.cfg { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; fl
 .kb-who.none { background: var(--neutral-btn); color: var(--ink-muted); }
 .kb-who .tx-ic { width: 14px; height: 14px; }
 @media (max-width: 640px) { .kb-hint { margin-left: 0; } .kb-cols { grid-auto-columns: 82%; } }
+.cfg-desk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); white-space: nowrap; cursor: pointer; }
+.cfg-desk:has(input:disabled) { opacity: .55; cursor: default; }

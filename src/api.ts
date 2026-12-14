@@ -41,7 +41,7 @@ export type Config = {
 export type RequestType = { name: string; hours: number }
 
 export type Role = { id: number; name: string; perms: Perm[]; locked: boolean }
-export type User = { id: number; name: string; email: string; roleId: number; invite?: string } // invite: invitación pendiente (solo la ve quien configura)
+export type User = { id: number; name: string; email: string; roleId: number; invite?: string; serviceDesk?: boolean } // invite: invitación pendiente (solo la ve quien configura)
 
 // Un ticket: un incidente (algo dejó de funcionar) o una solicitud de servicio (un pedido estándar del catálogo).
 // Las solicitudes vienen aparte, en State.requests: no tienen servicio, prioridad, impacto, urgencia ni problema
@@ -280,6 +280,7 @@ export const api = {
 
   addUser: (u: { name: string; email: string; password: string; roleId: number }) => t('/users', u),
   setUserRole: (id: number, roleId: number) => t(`/users/${id}`, { roleId }, 'PUT'),
+  setServiceDesk: (id: number, on: boolean) => t(`/users/${id}/service-desk`, { on }, 'PUT'),
   deleteUser: (id: number) => t(`/users/${id}`, undefined, 'DELETE'),
   saveRole: (id: number, r: { name: string; perms: Perm[] }) => (id ? t(`/roles/${id}`, r, 'PUT') : t('/roles', r)),
   deleteRole: (id: number) => t(`/roles/${id}`, undefined, 'DELETE'),

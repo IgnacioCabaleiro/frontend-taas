@@ -1,7 +1,7 @@
 // Personas de la cuenta: se suman por invitación (el titular no inventa contraseñas ajenas) y se les asigna un rol.
 import { useState } from 'react'
 import { api, type Perm, type State } from './api'
-import { Check, Dialog, FieldError, Ic, count, fields, initials, type Run } from './ui'
+import { Check, Dialog, FieldError, Ic, count, fields, initials, inServiceDesk, userCan, type Run } from './ui'
 
 const PERMS: [Perm, string][] = [
   ['panel', 'Ver el panel'],
@@ -72,6 +72,19 @@ export function People({ state, run }: { state: State; run: Run }) {
                 <div className="tx-caption">{u.email}</div>
                 {u.invite && <InviteLink token={u.invite} />}
               </div>
+              <label
+                className="cfg-desk"
+                title={userCan(state, u.id, 'resolver') ? 'Atiende la cola de tickets sin asignar' : 'Su rol no atiende tickets'}
+              >
+                <input
+                  type="checkbox"
+                  aria-label={`${u.name} atiende la mesa de ayuda`}
+                  checked={inServiceDesk(state, u)}
+                  disabled={!userCan(state, u.id, 'resolver')}
+                  onChange={(e) => run(api.setServiceDesk(u.id, e.target.checked))}
+                />
+                Mesa de ayuda
+              </label>
               <select
                 className="tx-input"
                 style={{ flex: '0 0 180px' }}

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { api, type State } from './api'
 import { Dropzone, FileChip, fileProblem } from './Attachments'
 import { TicketBoard, ViewToggle, useView } from './TicketBoard'
-import { A, FieldError, Filters, Ic, IncStage, IncidentId, Sla, can, fields, isLate, userName, usersWith, type Run } from './ui'
+import { A, FieldError, Filters, Ic, IncStage, IncidentId, Sla, can, fields, isLate, userName, AssigneeOptions, type Run } from './ui'
 
 export function Requests(props: {
   state: State
@@ -33,6 +33,8 @@ export function Requests(props: {
   type Filter = 'abiertas' | 'mias' | 'vencidas' | 'resueltas' | 'cerradas' | 'todas'
   const [filter, setFilter] = useState<Filter>('abiertas')
   const [busy, setBusy] = useState(false)
+  // El formulario se puede plegar: quien atiende entra a ver la lista y lo abre cuando necesita cargar un pedido.
+  const [composing, setComposing] = useState(!canResolve || related > 0)
   const chosen = catalog.find((t) => t.name === type)
 
   const openOnes = requests.filter((r) => !r.resolvedAt)
@@ -71,8 +73,22 @@ export function Requests(props: {
           )}
         </div>
       )}
-      {canCreate && catalog.length > 0 && (
+      {canCreate && catalog.length > 0 && !composing && (
+        <div className="tx-row">
+          <button type="button" className="tx-btn primary" onClick={() => setComposing(true)}>
+            <Ic n="plus" />
+            Nueva solicitud
+          </button>
+        </div>
+      )}
+      {canCreate && catalog.length > 0 && composing && (
         <section className="tx-stack" style={{ gap: 12 }}>
+          <div className="tx-row" style={{ justifyContent: 'space-between' }}>
+            <h2 className="tx-h3">Nueva solicitud</h2>
+            <button type="button" className="tx-btn ghost sm" aria-expanded="true" onClick={() => setComposing(false)}>
+              Ocultar
+            </button>
+          </div>
           {related > 0 && (
             <div className="tx-row" style={{ gap: 8 }}>
               <span className="tx-mark">
@@ -122,6 +138,7 @@ export function Requests(props: {
                 setPrefill(undefined)
                 setRelated(0)
                 setType('')
+                if (canResolve && !failed.length) setComposing(false)
               }
             }}
           >
@@ -205,12 +222,7 @@ export function Requests(props: {
                     Asignar a
                   </label>
                   <select id="rq-as" name="assigneeId" className="tx-input" defaultValue="0">
-                    <option value="0">Mesa de ayuda</option>
-                    {usersWith(state, 'resolver').map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.name}
-                      </option>
-                    ))}
+                    <AssigneeOptions state={state} />
                   </select>
                 </div>
               )}
