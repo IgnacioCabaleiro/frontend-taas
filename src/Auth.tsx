@@ -13,7 +13,7 @@ export function Auth({ onEnter }: { onEnter: () => void }) {
       <div className="auth-hero">
         <span className="auth-pill">Gestión de incidentes y problemas · ITIL 4</span>
         <p className="auth-title">
-          Arreglalo <span className="tx-grad">una vez.</span>
+          <span className="tx-grad">Nexos</span>
         </p>
       </div>
       <form
