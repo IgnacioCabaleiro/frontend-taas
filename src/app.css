@@ -447,6 +447,11 @@ fieldset.cfg { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; fl
 .swarm-note.k-hallazgo { background: var(--status-resuelto-bg); }
 .swarm-note.k-hallazgo .tx-overline { color: var(--status-resuelto-fg); }
 .swarm-note.k-descartado p { color: var(--ink-subtle); text-decoration: line-through; }
+.swarm-note.k-hallazgo { box-shadow: inset 3px 0 0 var(--status-resuelto-fg); }
+.swarm-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.swarm-actions button { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
+.swarm-actions button:hover { text-decoration: underline; }
+.swarm-actions button:disabled { opacity: .5; cursor: default; text-decoration: none; }
 .radar .tx-reco-ic { background: var(--status-analisis-dot); }
 
 .onb-ke { gap: 10px; }

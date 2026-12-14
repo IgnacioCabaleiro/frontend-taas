@@ -205,7 +205,7 @@ export function Requests(props: {
                     Asignar a
                   </label>
                   <select id="rq-as" name="assigneeId" className="tx-input" defaultValue="0">
-                    <option value="0">Sin asignar</option>
+                    <option value="0">Mesa de ayuda</option>
                     {usersWith(state, 'resolver').map((u) => (
                       <option key={u.id} value={u.id}>
                         {u.name}

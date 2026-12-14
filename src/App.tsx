@@ -44,7 +44,7 @@ function headline(t: Tab, s: State) {
       const late = open.filter(isLate).length
       const free = open.filter((i) => !i.assigneeId).length
       if (late) parts.push(count(late, 'vencido', 'vencidos'))
-      if (free) parts.push(`${free} sin asignar`)
+      if (free) parts.push(`${free} en la mesa de ayuda`)
       return parts.join(' · ')
     }
     case 'solicitudes': {
@@ -53,7 +53,7 @@ function headline(t: Tab, s: State) {
       const late = pending.filter(isLate).length
       const free = pending.filter((i) => !i.assigneeId).length
       if (late) parts.push(count(late, 'vencida', 'vencidas'))
-      if (free) parts.push(`${free} sin asignar`)
+      if (free) parts.push(`${free} en la mesa de ayuda`)
       return parts.join(' · ')
     }
     case 'problemas': {

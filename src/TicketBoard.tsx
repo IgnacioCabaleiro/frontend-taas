@@ -288,7 +288,7 @@ function Card(props: {
           </span>
         )}
         {!req && <Prio p={i.priority} compact />}
-        <span className={`tx-avatar kb-who ${who ? '' : 'none'}`} title={who ? who.name : 'Sin asignar'}>
+        <span className={`tx-avatar kb-who ${who ? '' : 'none'}`} title={who ? who.name : 'Mesa de ayuda'}>
           {who ? initials(who.name) : <Ic n="user" />}
         </span>
       </div>

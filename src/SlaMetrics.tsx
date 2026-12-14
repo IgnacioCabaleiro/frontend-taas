@@ -132,7 +132,7 @@ function Content({ m, state, goIncident }: { m: Metrics; state: State; goInciden
                     <td data-label="Estado del plazo" className={r.late ? 'sla-risk' : undefined} title={fmt(r.dueAt)}>
                       {when(r.dueAt, r.late, now)}
                     </td>
-                    <td data-label="Asignado a">{r.assigneeId ? author(users, r.assigneeId) : 'Sin asignar'}</td>
+                    <td data-label="Asignado a">{r.assigneeId ? author(users, r.assigneeId) : 'Mesa de ayuda'}</td>
                   </tr>
                 ))}
               </tbody>

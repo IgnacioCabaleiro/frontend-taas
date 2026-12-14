@@ -372,7 +372,7 @@ export function IncidentDetail(props: {
               <dd>
                 {editable ? (
                   <select id="inc-as" className="tx-input" value={i.assigneeId} onChange={(e) => patch({ assigneeId: Number(e.target.value) })}>
-                    <option value={0}>Sin asignar</option>
+                    <option value={0}>Mesa de ayuda</option>
                     {usersWith(state, 'resolver', i.assigneeId).map((u) => (
                       <option key={u.id} value={u.id}>
                         {u.name}

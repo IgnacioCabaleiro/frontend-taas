@@ -294,19 +294,21 @@ export function ProblemDetail({ p, state, run, back, goIncident }: { p: Problem;
             {p.service}
           </span>
           <StatusBadge s={p.status} />
-          <select
-            className="tx-select-inline"
-            style={{ marginLeft: 'auto' }}
-            aria-label="Responsable del problema"
-            value={p.ownerId}
-            onChange={(e) => run(api.setOwner(p.id, Number(e.target.value)))}
-          >
-            {usersWith(state, 'problemas', p.ownerId).map((u) => (
-              <option key={u.id} value={u.id}>
-                Responsable: {u.name}
-              </option>
-            ))}
-          </select>
+          <label className="tx-muted" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+            Responsable
+            <select
+              className="tx-select-inline"
+              title="Una sola persona es responsable del problema; cambiala desde acá"
+              value={p.ownerId}
+              onChange={(e) => run(api.setOwner(p.id, Number(e.target.value)))}
+            >
+              {usersWith(state, 'problemas', p.ownerId).map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
         <h1 className="tx-h1">{p.title}</h1>
         {p.description && <p className="desc">{p.description}</p>}

@@ -230,7 +230,7 @@ export function People({ state, run }: { state: State; run: Run }) {
           <p>
             {confirm.kind === 'user'
               ? assigned
-                ? `Pierde el acceso en el momento. ${count(assigned, 'incidente abierto queda', 'incidentes abiertos quedan')} sin asignar.`
+                ? `Pierde el acceso en el momento. ${count(assigned, 'incidente abierto vuelve', 'incidentes abiertos vuelven')} a la mesa de ayuda.`
                 : 'Pierde el acceso en el momento. Sus tickets y su historial se conservan.'
               : 'Los permisos de este rol dejan de existir. Si alguien lo tiene asignado, primero cambiale el rol.'}
           </p>

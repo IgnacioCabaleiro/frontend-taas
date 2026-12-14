@@ -316,7 +316,7 @@ export function autoCloseAt(i: Incident, c: Config): Date | undefined {
   return new Date(last + c.autoCloseDays * 864e5)
 }
 
-export const userName = (users: User[], id: number, none = 'Sin asignar') => users.find((u) => u.id === id)?.name ?? none
+export const userName = (users: User[], id: number, none = 'Mesa de ayuda') => users.find((u) => u.id === id)?.name ?? none
 // Autor de un evento del historial: userId 0 es el sistema (por ejemplo, el cierre automático).
 export const author = (users: User[], id: number) => (id === 0 ? 'Sistema' : userName(users, id, 'Usuario eliminado'))
 
