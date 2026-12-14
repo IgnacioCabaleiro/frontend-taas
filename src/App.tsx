@@ -206,7 +206,7 @@ export default function App() {
   const T = TABS[current]
   const Skeleton = SKELETON[current]
   const sub = state ? headline(current, state) : ''
-  document.title = openInc ? `#${openInc.id} ${openInc.title} · TaaS` : open ? `P-${open.id} ${open.title} · TaaS` : `${T.title} · TaaS`
+  document.title = openInc ? `#${openInc.id} ${openInc.title} · Nexos` : open ? `P-${open.id} ${open.title} · Nexos` : `${T.title} · Nexos`
 
   return (
     <div className="tx-canvas">
@@ -214,7 +214,7 @@ export default function App() {
         <header className="tx-side" aria-label="Navegación principal">
           <div className="tx-brand side-brand">
             <Logo size={26} />
-            <b>TaaS</b>
+            <b>Nexos</b>
           </div>
           <div className="side-org">
             <div className="tx-strong">{state?.name ?? ' '}</div>

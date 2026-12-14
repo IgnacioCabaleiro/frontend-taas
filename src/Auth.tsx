@@ -7,23 +7,37 @@ export function Auth({ onEnter }: { onEnter: () => void }) {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const login = mode === 'login'
+  const switchTo = (m: 'login' | 'signup') => {
+    setMode(m)
+    setError('')
+  }
 
   return (
     <div className="tx-canvas auth">
+      <div className="auth-orbs" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       <div className="auth-hero">
-        <span className="auth-pill">Gestión de incidentes y problemas · ITIL 4</span>
+        <span className="auth-logo">
+          <Logo size={44} />
+        </span>
         <p className="auth-title">
-          <span className="tx-grad">Nexos</span>
+          <span className="tx-grad auth-shine">Nexos</span>
         </p>
+        <p className="auth-tagline">Incidentes, solicitudes y problemas en un solo lugar.</p>
       </div>
       <form
-        className="tx-modal tx-glass-strong"
+        key={mode}
+        className="tx-modal tx-glass-strong auth-card"
         onSubmit={async (e) => {
           e.preventDefault()
           const f = fields(e.currentTarget)
           setBusy(true)
           try {
-            const res = mode === 'login' ? await api.login({ email: f.email, password: f.password }) : await api.signup(f as Parameters<typeof api.signup>[0])
+            const res = login ? await api.login({ email: f.email, password: f.password }) : await api.signup(f as Parameters<typeof api.signup>[0])
             session.set(res.token)
             onEnter()
           } catch (err) {
@@ -33,37 +47,11 @@ export function Auth({ onEnter }: { onEnter: () => void }) {
         }}
       >
         <div>
-          <div className="tx-brand auth-brand">
-            <Logo size={30} />
-            <b>TaaS</b>
-          </div>
-          <h1 className="tx-h2" style={{ marginTop: 12 }}>
-            {mode === 'login' ? 'Ingresá a tu ticketera' : 'Creá la cuenta de tu empresa'}
-          </h1>
-          <p className="tx-muted" style={{ fontSize: 13 }}>
-            {mode === 'login'
-              ? 'Con tu email de trabajo.'
-              : 'Vas a ser el titular: después configurás la ticketera y sumás hasta 5 usuarios.'}
-          </p>
+          <h1 className="tx-h2">{login ? 'Ingresá' : 'Creá tu cuenta'}</h1>
+          {!login && <p className="tx-muted auth-sub">Vas a ser el titular: después sumás a tu equipo.</p>}
         </div>
 
-        <div className="tx-seg" role="group" aria-label="Ingresar o crear cuenta">
-          {(['login', 'signup'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={m === mode}
-              onClick={() => {
-                setMode(m)
-                setError('')
-              }}
-            >
-              {m === 'login' ? 'Ingresar' : 'Crear cuenta'}
-            </button>
-          ))}
-        </div>
-
-        {mode === 'signup' && (
+        {!login && (
           <>
             <div className="tx-field">
               <label className="tx-label" htmlFor="a-c">
@@ -94,21 +82,27 @@ export function Auth({ onEnter }: { onEnter: () => void }) {
             name="password"
             type="password"
             className="tx-input"
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            minLength={mode === 'signup' ? 8 : undefined}
-            aria-describedby={mode === 'signup' ? 'a-p-h' : undefined}
+            autoComplete={login ? 'current-password' : 'new-password'}
+            minLength={login ? undefined : 8}
+            aria-describedby={login ? undefined : 'a-p-h'}
             required
           />
-          {mode === 'signup' && (
+          {!login && (
             <span className="tx-help" id="a-p-h">
               Al menos 8 caracteres.
             </span>
           )}
         </div>
         {error && <FieldError id="a-err">{error}</FieldError>}
-        <button className="tx-btn primary lg" disabled={busy}>
-          {mode === 'login' ? 'Ingresar' : 'Crear cuenta'}
+        <button className="tx-btn primary lg auth-submit" disabled={busy}>
+          {busy ? (login ? 'Ingresando…' : 'Creando…') : login ? 'Ingresar' : 'Crear cuenta'}
         </button>
+        <p className="auth-switch">
+          {login ? '¿No tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
+          <button type="button" onClick={() => switchTo(login ? 'signup' : 'login')}>
+            {login ? 'Crear cuenta' : 'Ingresar'}
+          </button>
+        </p>
       </form>
     </div>
   )

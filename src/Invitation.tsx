@@ -35,7 +35,7 @@ export function Invitation({ token }: { token: string }) {
         <div>
           <div className="tx-brand auth-brand">
             <Logo size={30} />
-            <b>TaaS</b>
+            <b>Nexos</b>
           </div>
           <h1 className="tx-h2" style={{ marginTop: 12 }}>
             {inv ? `Hola, ${inv.name.split(' ')[0]}` : 'Invitación'}

@@ -289,7 +289,7 @@ export function Onboarding(props: { state: State; run: Run; onDone: (createdTick
         <header className="onb-head">
           <div className="tx-brand side-brand" style={{ padding: 0 }}>
             <Logo size={24} />
-            <b>TaaS</b>
+            <b>Nexos</b>
             <span>· {state.name}</span>
           </div>
           <button type="button" className="tx-btn ghost icon sm onb-out" aria-label="Cerrar sesión" onClick={props.onLogout}>
